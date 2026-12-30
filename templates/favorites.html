@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Saved properties | Apna Ghar{% endblock %}
+{% block content %}
+<section class="page-heading"><span class="section-kicker">Your shortlist</span><h1>Saved properties</h1></section>
+<div class="row g-4 property-grid">
+  {% for p in rows %}
+  <div class="col-md-6 col-lg-4">
+    <article class="property-card saved-card">
+      <a href="{{ url_for('properties.detail', pid=p.id) }}"><div class="property-image-wrap"><img class="property-image" src="https://images.unsplash.com/{{ p.id|property_photo(p.type) }}?auto=format&amp;fit=crop&amp;w=900&amp;q=82" alt="{{ p.title }}" loading="lazy"><span class="property-tag">{{ 'For sale' if p.purpose == 'sale' else 'For rent' }}</span></div></a>
+      <div class="property-info"><div class="property-price">{{ p.price|pkr }}{% if p.purpose == 'rent' %}<span> / month</span>{% endif %}</div><h3>{{ p.title }}</h3><p class="property-location">⌖ {{ p.area }}, Karachi</p>
+        <form method="post" action="{{ url_for('properties.toggle_favorite', pid=p.id) }}" class="saved-remove"><input type="hidden" name="csrf" value="{{ csrf_token() }}"><button type="submit">Remove</button></form>
+      </div>
+    </article>
+  </div>
+  {% else %}<div class="col-12"><div class="empty-state"><h3>Your shortlist is empty</h3><p>Open a property and save it here for later.</p><a class="btn btn-outline-green" href="{{ url_for('properties.home') }}">Explore properties</a></div></div>{% endfor %}
+</div>
+{% endblock %}

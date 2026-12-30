@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Compare properties | Apna Ghar{% endblock %}
+{% block content %}
+<section class="page-heading"><span class="section-kicker">Side by side</span><h1>Compare properties</h1></section>
+{% if not rows %}
+<div class="empty-state"><span class="empty-icon">◇</span><h3>No matching properties to compare</h3><p>Choose up to three available properties and compare their details here.</p><a class="btn btn-outline-green" href="{{ url_for('properties.home') }}">Browse properties</a></div>
+{% else %}
+<div class="compare-table-wrap">
+  <table class="compare-table">
+    <thead><tr><th>Details</th>{% for p in rows %}<th><a class="compare-property-head" href="{{ url_for('properties.detail', pid=p.id) }}"><img src="https://images.unsplash.com/{{ p.id|property_photo(p.type) }}?auto=format&amp;fit=crop&amp;w=500&amp;q=75" alt=""><span>{{ p.title }}</span><small>{{ p.area }}, Karachi</small></a></th>{% endfor %}</tr></thead>
+    <tbody>
+      <tr><td>Price</td>{% for p in rows %}<td>{{ p.price|pkr }}{% if p.purpose == 'rent' %} / month{% endif %}</td>{% endfor %}</tr>
+      <tr><td>Purpose</td>{% for p in rows %}<td>{{ p.purpose|title }}</td>{% endfor %}</tr>
+      <tr><td>Property type</td>{% for p in rows %}<td>{{ p.type|title }}</td>{% endfor %}</tr>
+      <tr><td>Area</td>{% for p in rows %}<td>{{ p.area }}, Karachi</td>{% endfor %}</tr>
+      <tr><td>Size</td>{% for p in rows %}<td>{{ p.size_sqyd }} sq yd</td>{% endfor %}</tr>
+      <tr><td>Bedrooms</td>{% for p in rows %}<td>{{ p.bedrooms if p.type != 'plot' else '—' }}</td>{% endfor %}</tr>
+      <tr><td>Bathrooms</td>{% for p in rows %}<td>{{ p.bathrooms if p.type != 'plot' else '—' }}</td>{% endfor %}</tr>
+    </tbody>
+  </table>
+</div>
+<div class="compare-tip"><span>✦</span> Compare price, location and size side by side to find the right fit.</div>
+<a class="btn btn-outline-green compare-back" href="{{ url_for('properties.home') }}">← Browse more homes</a>
+{% endif %}
+{% endblock %}

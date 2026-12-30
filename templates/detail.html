@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ p.title }} | Apna Ghar{% endblock %}
+{% block content %}
+<div class="row g-4 detail-layout">
+  <div class="col-lg-8">
+    <article class="detail-gallery">
+      <div class="detail-image-wrap">
+        <img class="detail-image" src="https://images.unsplash.com/{{ p.id|property_photo(p.type) }}?auto=format&amp;fit=crop&amp;w=1600&amp;q=88" alt="{{ p.type|title }} in {{ p.area }}">
+        <span class="detail-image-tag">{{ 'For sale' if p.purpose == 'sale' else 'For rent' }}</span>
+      </div>
+      <div class="detail-copy">
+        <span class="section-kicker">{{ p.type|title }} · {{ p.size_sqyd }} sq yd</span>
+        <h1>{{ p.title }}</h1>
+        <p class="detail-location"><span aria-hidden="true">⌖</span> {{ p.area }}, Karachi</p>
+        {% if p.description %}<p class="detail-description">{{ p.description }}</p>{% endif %}
+        <div class="detail-highlights">
+          <div><span>Neighborhood</span><strong>{{ p.area }}</strong></div>
+          <div><span>Property type</span><strong>{{ p.type|title }}</strong></div>
+          <div><span>Listing</span><strong>{{ 'For sale' if p.purpose == 'sale' else 'For rent' }}</strong></div>
+        </div>
+      </div>
+      {% if related %}
+      <section class="related-section">
+        <div class="listings-heading"><div><span class="section-kicker">More nearby</span><h2>Similar places you may like</h2></div></div>
+        <div class="row g-4 property-grid">
+          {% for item in related %}
+          <div class="col-md-6 col-lg-4">
+            <a class="property-card" href="{{ url_for('properties.detail', pid=item.id) }}">
+              <div class="property-image-wrap"><img class="property-image" src="https://images.unsplash.com/{{ item.id|property_photo(item.type) }}?auto=format&amp;fit=crop&amp;w=900&amp;q=82" alt="{{ item.type|title }} in {{ item.area }}" loading="lazy"><span class="property-tag">{{ 'For sale' if item.purpose == 'sale' else 'For rent' }}</span></div>
+              <div class="property-info"><div class="property-price">{{ item.price|pkr }}{% if item.purpose == 'rent' %}<span> / month</span>{% endif %}</div><h3>{{ item.title }}</h3><p class="property-location">⌖ {{ item.area }}, Karachi</p></div>
+            </a>
+          </div>
+          {% endfor %}
+        </div>
+      </section>
+      {% endif %}
+    </article>
+  </div>
+  <aside class="col-lg-4">
+    <div class="detail-card">
+      <div class="detail-price">{{ p.price|pkr }}{% if p.purpose == 'rent' %}<span> / month</span>{% endif %}</div>
+      <div class="detail-stats">
+        <div class="detail-stat">{{ p.size_sqyd }}<small>Square yards</small></div>
+        {% if p.type != 'plot' %}
+        <div class="detail-stat">{{ p.bedrooms }}<small>Bedrooms</small></div>
+        <div class="detail-stat">{{ p.bathrooms }}<small>Bathrooms</small></div>
+        {% endif %}
+      </div>
+      <p class="seller-label">Listed by</p>
+      <div class="seller-name">{{ p.seller }}</div>
+      <a class="seller-email" href="mailto:{{ p.email }}">{{ p.email }}</a>
+      <div class="detail-actions">
+        <form method="post" action="{{ url_for('properties.toggle_favorite', pid=p.id) }}" class="action-form">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <button class="save-button" type="submit">{{ '♡ Saved' if is_favorite else '♡ Save property' }}</button>
+        </form>
+        <button class="compare-button" type="button" onclick="toggleCompare({{ p.id }})">+ Compare</button>
+      </div>
+      <div id="compare-bar" class="compare-bar" hidden>
+        <span id="compare-count">1 property selected</span>
+        <a id="compare-link" href="/compare?ids={{ p.id }}">Compare</a>
+      </div>
+      <details class="detail-disclosure">
+        <summary>Contact seller</summary>
+        <form method="post" action="{{ url_for('properties.inquiry', pid=p.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <textarea name="message" required minlength="5" placeholder="I'm interested in this property..." aria-label="Message"></textarea>
+          <button class="contact-button" type="submit">Send inquiry</button>
+        </form>
+      </details>
+      <details class="detail-disclosure report-disclosure">
+        <summary>Report listing</summary>
+        <form method="post" action="{{ url_for('properties.report', pid=p.id) }}">
+          <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+          <textarea name="reason" required minlength="5" placeholder="Describe the issue..." aria-label="Report reason"></textarea>
+          <button class="report-button" type="submit">Submit report</button>
+        </form>
+      </details>
+    </div>
+  </aside>
+</div>
+<script>
+function toggleCompare(id) {
+  let ids = JSON.parse(sessionStorage.getItem("compareIds") || "[]");
+  if (!ids.includes(id)) {
+    if (ids.length >= 3) { alert("You can compare up to 3 properties."); return; }
+    ids.push(id);
+  } else {
+    ids = ids.filter(value => value !== id);
+  }
+  sessionStorage.setItem("compareIds", JSON.stringify(ids));
+  const bar = document.getElementById("compare-bar");
+  const count = document.getElementById("compare-count");
+  const link = document.getElementById("compare-link");
+  bar.hidden = ids.length === 0;
+  count.textContent = ids.length + (ids.length === 1 ? " property selected" : " properties selected");
+  link.href = "/compare?ids=" + ids.join(",");
+}
+window.addEventListener("DOMContentLoaded", () => {
+  const ids = JSON.parse(sessionStorage.getItem("compareIds") || "[]");
+  if (ids.length) {
+    const bar = document.getElementById("compare-bar");
+    bar.hidden = false;
+    document.getElementById("compare-count").textContent = ids.length + (ids.length === 1 ? " property selected" : " properties selected");
+    document.getElementById("compare-link").href = "/compare?ids=" + ids.join(",");
+  }
+});
+</script>
+{% endblock %}

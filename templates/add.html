@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}List your property | Apna Ghar{% endblock %}
+{% block content %}
+<section class="form-page-intro">
+  <a class="back-link" href="{{ url_for('properties.dashboard') }}">← Back to dashboard</a>
+  <span class="section-kicker">Reach your next buyer or tenant</span>
+  <h1>Tell us about your property</h1>
+  <p>A few clear details help people decide if your place is right for them.</p>
+</section>
+<form method="post" class="property-editor">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <section class="editor-section">
+    <div class="editor-heading"><span>01</span><div><h2>Listing details</h2><p>Give your property a clear, memorable introduction.</p></div></div>
+    <div class="editor-fields">
+      <label class="editor-field field-wide">Listing title<input name="title" placeholder="e.g. Sunlit family home with garden" value="{{ request.form.get('title', '') }}" required maxlength="120"></label>
+      <label class="editor-field">Listing type<select name="purpose" required><option value="">Choose one</option>{% for o in purposes %}<option value="{{ o }}" {% if request.form.get('purpose') == o %}selected{% endif %}>{{ 'For sale' if o == 'sale' else 'For rent' }}</option>{% endfor %}</select></label>
+      <label class="editor-field">Property type<select name="type" required><option value="">Choose type</option>{% for o in types %}<option value="{{ o }}" {% if request.form.get('type') == o %}selected{% endif %}>{{ o|title }}</option>{% endfor %}</select></label>
+      <label class="editor-field field-wide">Description<textarea name="description" rows="4" maxlength="1200" placeholder="Share what makes this place special...">{{ request.form.get('description', '') }}</textarea><small>Include nearby conveniences, standout features, and anything a visitor should know.</small></label>
+    </div>
+  </section>
+  <section class="editor-section">
+    <div class="editor-heading"><span>02</span><div><h2>Location & price</h2><p>Help people find the right place and understand the price.</p></div></div>
+    <div class="editor-fields">
+      <label class="editor-field field-wide">Neighborhood<input name="area" list="karachi-areas" placeholder="e.g. Clifton" value="{{ request.form.get('area', '') }}" required maxlength="100"><datalist id="karachi-areas">{% for area in areas %}<option value="{{ area }}">{% endfor %}</datalist></label>
+      <label class="editor-field">Price in PKR<input name="price" type="number" min="1" step="1" placeholder="Enter amount in PKR" value="{{ request.form.get('price', '') }}" required></label>
+      <label class="editor-field">Size in square yards<input name="size_sqyd" type="number" min="1" step="1" placeholder="e.g. 120" value="{{ request.form.get('size_sqyd', '') }}" required></label>
+    </div>
+  </section>
+  <section class="editor-section">
+    <div class="editor-heading"><span>03</span><div><h2>Property features</h2><p>Skip the rooms that don't apply to your property.</p></div></div>
+    <div class="editor-fields editor-fields-small">
+      <label class="editor-field">Bedrooms<input name="bedrooms" type="number" min="0" max="30" value="{{ request.form.get('bedrooms', '0') }}"></label>
+      <label class="editor-field">Bathrooms<input name="bathrooms" type="number" min="0" max="30" value="{{ request.form.get('bathrooms', '0') }}"></label>
+    </div>
+  </section>
+  <div class="editor-submit"><p><span>✦</span> Your listing will appear in the Karachi property collection.</p><button class="btn btn-go" type="submit">Publish listing <span aria-hidden="true">→</span></button></div>
+</form>
+{% endblock %}

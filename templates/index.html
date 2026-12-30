@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+{% block title %}Find your next home in Karachi | Apna Ghar{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="hero-copy">
+    <span class="eyebrow"><span class="eyebrow-dot"></span> A better way to find home</span>
+    <h1>Find a place<br>to call <em>home.</em></h1>
+    <p>Discover homes, apartments and plots across Karachi — made for the way you want to live.</p>
+    <a class="hero-link" href="#listings">Explore properties <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="hero-caption"><span class="caption-pin" aria-hidden="true">⌖</span> Find your corner of Karachi</div>
+</section>
+
+<section class="marketplace-pulse" aria-label="Marketplace highlights">
+  <article><span class="pulse-icon">⌂</span><div><strong>Verified places</strong><small>Homes worth exploring</small></div></article>
+  <article><span class="pulse-icon">⌖</span><div><strong>Karachi focused</strong><small>Popular city neighborhoods</small></div></article>
+  <article><span class="pulse-icon">◇</span><div><strong>Simple discovery</strong><small>Search, compare and save</small></div></article>
+</section>
+
+<section class="search-panel" aria-label="Search properties">
+  <div class="search-heading">
+    <div><span class="section-kicker">Start exploring</span><h2>Find your match</h2></div>
+    <span class="search-hint">A few details go a long way.</span>
+  </div>
+  <form class="search-form" action="{{ url_for('properties.home') }}" method="get">
+    <label class="search-field location-field">
+      <span class="field-label">LOCATION</span>
+      <span class="input-with-icon"><span aria-hidden="true">⌖</span><input name="area" list="karachi-areas" placeholder="Area, e.g. Clifton" value="{{ request.args.get('area', '') }}"></span>
+      <datalist id="karachi-areas">{% for area in areas %}<option value="{{ area }}">{% endfor %}</datalist>
+    </label>
+    <label class="search-field">
+      <span class="field-label">I'M LOOKING TO</span>
+      <select name="purpose"><option value="">Buy or rent</option>
+        {% for o in purposes %}<option value="{{ o }}" {% if request.args.get('purpose') == o %}selected{% endif %}>{{ 'Buy' if o == 'sale' else 'Rent' }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="search-field">
+      <span class="field-label">PROPERTY TYPE</span>
+      <select name="type"><option value="">All properties</option>
+        {% for o in types %}<option value="{{ o }}" {% if request.args.get('type') == o %}selected{% endif %}>{{ o|title }}</option>{% endfor %}
+      </select>
+    </label>
+    <label class="search-field">
+      <span class="field-label">MIN. PRICE</span>
+      <input type="number" name="min" min="0" placeholder="No min" value="{{ request.args.get('min', '') }}">
+    </label>
+    <label class="search-field">
+      <span class="field-label">MAX. PRICE</span>
+      <input type="number" name="max" min="0" placeholder="No max" value="{{ request.args.get('max', '') }}">
+    </label>
+    <details class="search-more" {% if request.args.get('beds') or request.args.get('min_size') or request.args.get('max_size') %}open{% endif %}>
+      <summary>More filters <span aria-hidden="true">＋</span></summary>
+      <div class="search-more-fields">
+        <label class="search-field">
+          <span class="field-label">BEDROOMS</span>
+          <select name="beds"><option value="">Any bedrooms</option>{% for n in range(1,7) %}<option value="{{ n }}" {% if request.args.get('beds') == n|string %}selected{% endif %}>{{ n }}{{ '+' if n == 6 else '' }} bedroom{{ '' if n == 1 else 's' }}</option>{% endfor %}</select>
+        </label>
+        <label class="search-field">
+          <span class="field-label">MIN. SIZE (SQ YD)</span>
+          <input type="number" name="min_size" min="0" placeholder="Any size" value="{{ request.args.get('min_size', '') }}">
+        </label>
+        <label class="search-field">
+          <span class="field-label">MAX. SIZE (SQ YD)</span>
+          <input type="number" name="max_size" min="0" placeholder="Any size" value="{{ request.args.get('max_size', '') }}">
+        </label>
+      </div>
+    </details>
+    {% if request.args.get('sort') %}<input type="hidden" name="sort" value="{{ request.args.get('sort') }}">{% endif %}
+    <button class="btn btn-search" type="submit"><span aria-hidden="true">⌕</span> Search</button>
+  </form>
+</section>
+
+<section class="quick-discovery">
+  <div class="quick-heading"><div><span class="section-kicker">Browse your way</span><h2>Popular searches</h2></div></div>
+  <div class="quick-grid">
+    <a class="quick-card quick-house" href="{{ url_for('properties.home', type='house') }}"><span>01</span><div><small>SPACIOUS & PRIVATE</small><strong>Houses</strong><small class="quick-count">{{ counts.get('house', 0) }} places to explore</small></div><b>→</b></a>
+    <a class="quick-card quick-apartment" href="{{ url_for('properties.home', type='apartment') }}"><span>02</span><div><small>CITY CONVENIENCE</small><strong>Apartments</strong><small class="quick-count">{{ counts.get('apartment', 0) }} places to explore</small></div><b>→</b></a>
+    <a class="quick-card quick-plot" href="{{ url_for('properties.home', type='plot') }}"><span>03</span><div><small>BUILD YOUR WAY</small><strong>Residential plots</strong><small class="quick-count">{{ counts.get('plot', 0) }} places to explore</small></div><b>→</b></a>
+  </div>
+</section>
+
+<section class="listings-section" id="listings">
+  <div class="listings-heading">
+    <div><span class="section-kicker">Handpicked for you</span><h2>Places to feel at home</h2></div>
+    <div class="listings-tools">
+      <span class="result-count">{{ rows|length }} {{ 'place' if rows|length == 1 else 'places' }}</span>
+      <form method="get" action="{{ url_for('properties.home') }}" class="sort-form">
+        {% for key in ('area', 'purpose', 'type', 'min', 'max', 'beds', 'min_size', 'max_size') %}
+          {% if request.args.get(key) %}<input type="hidden" name="{{ key }}" value="{{ request.args.get(key) }}">{% endif %}
+        {% endfor %}
+        <label for="sort">Sort:</label>
+        <select id="sort" name="sort" onchange="this.form.submit()">
+          <option value="" {% if not request.args.get('sort') %}selected{% endif %}>Newest</option>
+          <option value="low" {% if request.args.get('sort') == 'low' %}selected{% endif %}>Price: low to high</option>
+          <option value="high" {% if request.args.get('sort') == 'high' %}selected{% endif %}>Price: high to low</option>
+          <option value="size" {% if request.args.get('sort') == 'size' %}selected{% endif %}>Largest first</option>
+        </select>
+      </form>
+    </div>
+  </div>
+  <nav class="listing-categories" aria-label="Filter by property type">
+    <a class="{% if not request.args.get('type') %}active{% endif %}" href="{{ url_for('properties.home', purpose=request.args.get('purpose'), area=request.args.get('area')) }}">All <span>{{ counts.get('all', 0) }}</span></a>
+    {% for kind in types %}
+    <a class="{% if request.args.get('type') == kind %}active{% endif %}" href="{{ url_for('properties.home', type=kind, purpose=request.args.get('purpose'), area=request.args.get('area')) }}">{{ kind|title }} <span>{{ counts.get(kind, 0) }}</span></a>
+    {% endfor %}
+  </nav>
+  <div class="row g-4 property-grid">
+    {% for p in rows %}
+    <div class="col-md-6 col-lg-4">
+      <a class="property-card" href="{{ url_for('properties.detail', pid=p.id) }}">
+        <div class="property-image-wrap">
+          <img class="property-image" src="https://images.unsplash.com/{{ p.id|property_photo(p.type) }}?auto=format&amp;fit=crop&amp;w=900&amp;q=82" alt="{{ p.type|title }} in {{ p.area }}" loading="lazy">
+          <span class="property-tag">{{ 'For sale' if p.purpose == 'sale' else 'For rent' }}</span>
+          <span class="image-arrow" aria-hidden="true">↗</span>
+        </div>
+        <div class="property-info">
+          <div class="property-price">{{ p.price|pkr }}{% if p.purpose == 'rent' %}<span> / month</span>{% endif %}</div>
+          <h3>{{ p.title }}</h3>
+          <p class="property-location"><span aria-hidden="true">⌖</span> {{ p.area }}, Karachi</p>
+          <div class="property-meta">
+            <span>{{ p.size_sqyd }} <small>sq yd</small></span>
+            {% if p.type != 'plot' %}<span>{{ p.bedrooms }} <small>beds</small></span><span>{{ p.bathrooms }} <small>baths</small></span>{% endif %}
+            <span class="meta-type">{{ p.type|title }}</span>
+          </div>
+        </div>
+      </a>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="empty-state"><span class="empty-icon" aria-hidden="true">⌕</span><h3>No places found just yet</h3><p>Try a different area or clear some filters to see more listings.</p><a class="btn btn-outline-green" href="{{ url_for('properties.home') }}">See all properties</a></div></div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="seller-banner">
+  <div><span class="section-kicker">Have a place to share?</span><h2>Your property deserves<br>the right people.</h2><p>Put your listing in front of people looking for their next home.</p></div>
+  <button class="btn btn-banner" type="button" data-auth-mode="register" data-auth-role="seller" data-bs-toggle="modal" data-bs-target="#authModal">List your property <span aria-hidden="true">↗</span></button>
+</section>
+
+<section class="neighborhood-strip">
+  <div><span class="section-kicker">Explore Karachi</span><h2>Find your neighborhood</h2></div>
+  <div class="neighborhood-links">
+    <a href="{{ url_for('properties.home', area='Clifton') }}">Clifton <span>→</span></a>
+    <a href="{{ url_for('properties.home', area='Gulshan') }}">Gulshan-e-Iqbal <span>→</span></a>
+    <a href="{{ url_for('properties.home', area='Scheme 33') }}">Scheme 33 <span>→</span></a>
+  </div>
+</section>
+
+<aside class="chat-widget" aria-label="Property assistant">
+  <button class="chat-toggle" type="button" aria-expanded="false"><span class="chat-toggle-icon">✦</span><span class="chat-toggle-label">Ask Apna Ghar</span></button>
+  <div class="chat-panel" hidden>
+    <div class="chat-header"><div><strong>Apna Ghar Assistant</strong><small>Ready to help</small></div><button type="button" class="chat-close" aria-label="Close chat">×</button></div>
+    <div class="chat-messages"><div class="chat-message bot">Looking for a home in Karachi? I can help you find the right place.</div></div>
+    <div class="chat-options">
+      <button type="button" data-chat="houses">Show houses</button>
+      <button type="button" data-chat="rentals">Find rentals</button>
+      <button type="button" data-chat="plots">Explore plots</button>
+    </div>
+  </div>
+</aside>
+<script>
+const chatWidget = document.querySelector('.chat-widget');
+const chatToggle = document.querySelector('.chat-toggle');
+const chatPanel = document.querySelector('.chat-panel');
+const chatMessages = document.querySelector('.chat-messages');
+chatToggle.addEventListener('click', () => {
+  chatPanel.hidden = !chatPanel.hidden;
+  chatToggle.setAttribute('aria-expanded', String(!chatPanel.hidden));
+});
+document.querySelector('.chat-close').addEventListener('click', () => {
+  chatPanel.hidden = true;
+  chatToggle.setAttribute('aria-expanded', 'false');
+});
+document.querySelectorAll('[data-chat]').forEach(button => button.addEventListener('click', () => {
+  const labels = {houses:'Show houses',rentals:'Find rentals',plots:'Explore plots'};
+  chatMessages.insertAdjacentHTML('beforeend', '<div class="chat-message user">' + labels[button.dataset.chat] + '</div>');
+  const routes = {houses:'/?type=house',rentals:'/?purpose=rent',plots:'/?type=plot'};
+  setTimeout(() => {
+    chatMessages.insertAdjacentHTML('beforeend', '<div class="chat-message bot">Great choice. Opening the best matches for you.</div>');
+    window.location.href = routes[button.dataset.chat];
+  }, 550);
+}));
+</script>
+{% endblock %}

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Edit property | Apna Ghar{% endblock %}
+{% block content %}
+<section class="form-page-intro">
+  <a class="back-link" href="{{ url_for('properties.dashboard') }}">← Back to dashboard</a>
+  <span class="section-kicker">Keep your listing up to date</span>
+  <h1>Edit your property</h1>
+  <p>Changes will appear on your public listing as soon as you save.</p>
+</section>
+<form method="post" class="property-editor">
+  <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+  <section class="editor-section">
+    <div class="editor-heading"><span>01</span><div><h2>Listing details</h2><p>Update your title and description.</p></div></div>
+    <div class="editor-fields">
+      <label class="editor-field field-wide">Listing title<input name="title" value="{{ p.title }}" required maxlength="120"></label>
+      <label class="editor-field">Listing type<select name="purpose" required>{% for o in purposes %}<option value="{{ o }}" {% if p.purpose == o %}selected{% endif %}>{{ 'For sale' if o == 'sale' else 'For rent' }}</option>{% endfor %}</select></label>
+      <label class="editor-field">Property type<select name="type" required>{% for o in types %}<option value="{{ o }}" {% if p.type == o %}selected{% endif %}>{{ o|title }}</option>{% endfor %}</select></label>
+      <label class="editor-field field-wide">Description<textarea name="description" rows="4" maxlength="1200">{{ p.description or '' }}</textarea></label>
+    </div>
+  </section>
+  <section class="editor-section">
+    <div class="editor-heading"><span>02</span><div><h2>Location & price</h2><p>Review the neighborhood and asking price.</p></div></div>
+    <div class="editor-fields">
+      <label class="editor-field field-wide">Neighborhood<input name="area" list="karachi-areas" value="{{ p.area }}" required maxlength="100"><datalist id="karachi-areas">{% for area in areas %}<option value="{{ area }}">{% endfor %}</datalist></label>
+      <label class="editor-field">Price in PKR<input name="price" type="number" min="1" value="{{ p.price }}" required></label>
+      <label class="editor-field">Size in square yards<input name="size_sqyd" type="number" min="1" value="{{ p.size_sqyd }}" required></label>
+    </div>
+  </section>
+  <section class="editor-section">
+    <div class="editor-heading"><span>03</span><div><h2>Property features</h2><p>Update the bedroom and bathroom count.</p></div></div>
+    <div class="editor-fields editor-fields-small">
+      <label class="editor-field">Bedrooms<input name="bedrooms" type="number" min="0" max="30" value="{{ p.bedrooms }}"></label>
+      <label class="editor-field">Bathrooms<input name="bathrooms" type="number" min="0" max="30" value="{{ p.bathrooms }}"></label>
+    </div>
+  </section>
+  <div class="editor-submit"><p><span>✦</span> Your updates will show on your public listing.</p><button class="btn btn-go" type="submit">Save changes <span aria-hidden="true">→</span></button></div>
+</form>
+{% endblock %}

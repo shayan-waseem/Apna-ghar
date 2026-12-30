@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}Seller dashboard | Apna Ghar{% endblock %}
+{% block content %}
+<section class="dashboard-header">
+  <div><span class="section-kicker">Seller dashboard</span><h1>Welcome back, {{ session.name }}</h1><p>Manage your listings and keep up with interested buyers.</p></div>
+  <a class="btn btn-go" href="{{ url_for('properties.add') }}">+ Add property</a>
+</section>
+<section class="dashboard-stats">
+  <article><span class="dashboard-stat-icon">⌂</span><div><small>Total listings</small><strong>{{ stats.listings }}</strong></div></article>
+  <article><span class="dashboard-stat-icon">✓</span><div><small>Active listings</small><strong>{{ stats.active }}</strong></div></article>
+  <article><span class="dashboard-stat-icon">✉</span><div><small>Inquiries received</small><strong>{{ stats.inquiries }}</strong></div></article>
+</section>
+<div class="dashboard-section-heading"><div><span class="section-kicker">Your portfolio</span><h2>Property listings</h2></div><span>{{ rows|length }} total</span></div>
+<div class="seller-properties">
+  {% for p in rows %}
+  <article class="seller-row">
+    <img class="seller-row-image" src="https://images.unsplash.com/{{ p.id|property_photo(p.type) }}?auto=format&amp;fit=crop&amp;w=240&amp;q=75" alt="" loading="lazy">
+    <div class="seller-row-main"><span class="seller-status">{{ p.status|title }} · {{ 'For sale' if p.purpose == 'sale' else 'For rent' }}</span><h2>{{ p.title }}</h2><p>{{ p.area }} · {{ p.size_sqyd }} sq yd · {{ p.price|pkr }}</p></div>
+    <div class="seller-row-actions">
+      <a href="{{ url_for('properties.detail', pid=p.id) }}">View</a>
+      <a href="{{ url_for('properties.edit', pid=p.id) }}">Edit</a>
+      <form method="post" action="{{ url_for('properties.delete', pid=p.id) }}" onsubmit="return confirm('Delete this property?')">
+        <input type="hidden" name="csrf" value="{{ csrf_token() }}">
+        <button type="submit">Delete</button>
+      </form>
+    </div>
+  </article>
+  {% else %}
+  <div class="empty-state"><h3>No properties yet</h3><p>Add your first listing to start receiving inquiries.</p><a class="btn btn-outline-green" href="{{ url_for('properties.add') }}">Add property</a></div>
+  {% endfor %}
+</div>
+<section class="inquiries-section">
+  <div class="dashboard-section-heading"><div><span class="section-kicker">Recent messages</span><h2>Buyer inquiries</h2></div><span>{{ inquiries|length }} received</span></div>
+  {% for i in inquiries %}
+  <article class="inquiry-row"><span class="inquiry-avatar">{{ i.buyer_name[:1]|upper }}</span><div class="inquiry-sender"><strong>{{ i.buyer_name }}</strong><span>{{ i.property_title }}</span></div><p>{{ i.message }}</p><a href="mailto:{{ i.buyer_email }}">Reply <span aria-hidden="true">↗</span></a></article>
+  {% else %}<p class="muted-copy">No inquiries yet.</p>{% endfor %}
+</section>
+{% endblock %}
